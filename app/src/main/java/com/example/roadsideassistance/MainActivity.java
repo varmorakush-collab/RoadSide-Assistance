@@ -34,9 +34,11 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnRequestBattery = findViewById(R.id.btnRequestBattery);
         MaterialButton btnRequestFuel = findViewById(R.id.btnRequestFuel);
         MaterialButton btnRequestTowing = findViewById(R.id.btnRequestTowing);
+        MaterialButton btnRequestVehicleIssue = findViewById(R.id.btnRequestVehicleIssue);
         View cardRequestBattery = findViewById(R.id.cardRequestBattery);
         View cardRequestFuel = findViewById(R.id.cardRequestFuel);
         View cardRequestTowing = findViewById(R.id.cardRequestTowing);
+        View cardRequestVehicleIssue = findViewById(R.id.cardRequestVehicleIssue);
 
         MaterialButton btnNearbyGarages = findViewById(R.id.btnNearbyGarages);
         View cardNearbyGarages = findViewById(R.id.cardNearbyGarages);
@@ -58,6 +60,13 @@ public class MainActivity extends AppCompatActivity {
         } else {
             tvUserInfo.setText("Welcome to Roadside Assistance!");
         }
+
+        View.OnClickListener vehicleIssueListener = v -> {
+            Intent intent = new Intent(MainActivity.this, RequestVehicleIssueActivity.class);
+            startActivity(intent);
+        };
+        if (btnRequestVehicleIssue != null) btnRequestVehicleIssue.setOnClickListener(vehicleIssueListener);
+        if (cardRequestVehicleIssue != null) cardRequestVehicleIssue.setOnClickListener(vehicleIssueListener);
 
         View.OnClickListener batteryListener = v -> {
             Intent intent = new Intent(MainActivity.this, RequestBatteryActivity.class);

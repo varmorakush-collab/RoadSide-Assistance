@@ -268,8 +268,8 @@ public class RequestBatteryActivity extends AppCompatActivity {
 
     private void showSuccessPopup() {
         new AlertDialog.Builder(this)
-                .setTitle("Request Submitted")
-                .setMessage("Battery request stored in Firebase successfully.")
+                .setTitle("Battery Request Submitted")
+                .setMessage("Your battery assistance request has been submitted successfully! A technician has been assigned.")
                 .setIcon(R.drawable.ic_check_circle)
                 .setCancelable(false)
                 .setPositiveButton("OK", (dialog, which) -> {

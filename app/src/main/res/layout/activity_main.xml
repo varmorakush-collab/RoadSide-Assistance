@@ -118,6 +118,88 @@
 
             </LinearLayout>
 
+            <!-- Hero Banner 0: Report Vehicle Issue (Engine, Brakes, etc.) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRequestVehicleIssue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/splash_bg_start"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/primary_orange"
+                app:strokeWidth="1.5dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/badgeVehicleIssue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#26FF6B00"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:text="ENGINE, BRAKES &amp; REPAIRS"
+                        android:textColor="@color/primary_orange"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_alignTop="@id/badgeVehicleIssue"
+                        android:alpha="0.8"
+                        android:contentDescription="Vehicle Issue"
+                        android:src="@drawable/ic_issue"
+                        app:tint="@color/primary_orange" />
+
+                    <TextView
+                        android:id="@+id/tvVehicleIssueTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/badgeVehicleIssue"
+                        android:layout_marginTop="12dp"
+                        android:text="Vehicle Breakdown / Issue?"
+                        android:textColor="@color/text_white"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvVehicleIssueDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/tvVehicleIssueTitle"
+                        android:layout_marginTop="4dp"
+                        android:text="Report engine overheating, brake failure, flat tyre, or clutch issues for instant mechanic dispatch."
+                        android:textColor="@color/text_muted"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRequestVehicleIssue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_below="@id/tvVehicleIssueDesc"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="@color/primary_orange"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Report Vehicle Issue"
+                        android:textColor="@color/text_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="10dp"
+                        app:elevation="2dp" />
+
+                </RelativeLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Hero Banner 1: Request Battery Help -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardRequestBattery"

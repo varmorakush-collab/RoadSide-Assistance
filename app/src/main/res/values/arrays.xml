@@ -21,4 +21,14 @@
         <item>EV Charging</item>
         <item>CNG</item>
     </string-array>
+
+    <string-array name="issue_categories">
+        <item>Engine Issue (Overheating, Smoke, Not Starting)</item>
+        <item>Brake System Failure (Soft Brakes, Noise)</item>
+        <item>Battery &amp; Electrical Failure</item>
+        <item>Flat Tyre / Puncture</item>
+        <item>Clutch &amp; Transmission / Gear Stuck</item>
+        <item>Fuel / Oil Leakage</item>
+        <item>Other Mechanical Breakdown</item>
+    </string-array>
 </resources>

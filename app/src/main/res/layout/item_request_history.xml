@@ -230,13 +230,13 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <!-- Primary Action: Mark as Resolved -->
+            <!-- Primary Action: Mark as Resolved/Completed -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemMarkResolved"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:backgroundTint="@color/success_green"
-                android:text="Mark as Resolved"
+                android:text="Mark as Resolved/Completed"
                 android:textColor="@color/text_white"
                 android:textSize="13sp"
                 android:textStyle="bold"

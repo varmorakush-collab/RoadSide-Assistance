@@ -106,6 +106,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Vehicle Issue Request Activity (Engine, Brakes, etc.) -->
+        <activity
+            android:name=".RequestVehicleIssueActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Feedback Activity -->
         <activity
             android:name=".FeedbackActivity"

@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -263,6 +264,61 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
                 tvEmptyState.setVisibility(View.GONE);
             }
         }
+    }
+
+    @Override
+    public void onMechanicClick(GarageModel mechanic, int position) {
+        showMechanicProfileDialog(mechanic);
+    }
+
+    private void showMechanicProfileDialog(GarageModel mechanic) {
+        if (mechanic == null) return;
+
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_mechanic_profile, null);
+
+        TextView tvProfileMechanicName = dialogView.findViewById(R.id.tvProfileMechanicName);
+        TextView tvProfileRating = dialogView.findViewById(R.id.tvProfileRating);
+        TextView tvProfileAvailability = dialogView.findViewById(R.id.tvProfileAvailability);
+        TextView tvProfileSpecialty = dialogView.findViewById(R.id.tvProfileSpecialty);
+        TextView tvProfileExperience = dialogView.findViewById(R.id.tvProfileExperience);
+        TextView tvProfileAddress = dialogView.findViewById(R.id.tvProfileAddress);
+        TextView tvProfileDistance = dialogView.findViewById(R.id.tvProfileDistance);
+
+        MaterialButton btnProfileCallMechanic = dialogView.findViewById(R.id.btnProfileCallMechanic);
+        MaterialButton btnProfileSendRequest = dialogView.findViewById(R.id.btnProfileSendRequest);
+        TextView tvProfileClose = dialogView.findViewById(R.id.tvProfileClose);
+
+        if (tvProfileMechanicName != null) tvProfileMechanicName.setText(mechanic.getName() != null ? mechanic.getName() : "N/A");
+        if (tvProfileRating != null) tvProfileRating.setText(mechanic.getRating() != null ? mechanic.getRating() + " ★" : "4.9 ★");
+        if (tvProfileAvailability != null) tvProfileAvailability.setText(mechanic.getAvailabilityStatus() != null ? mechanic.getAvailabilityStatus() : "AVAILABLE 24/7");
+        if (tvProfileSpecialty != null) tvProfileSpecialty.setText(mechanic.getServiceType() != null ? mechanic.getServiceType() : "General Repairs & Towing");
+        if (tvProfileAddress != null) tvProfileAddress.setText("Address: " + (mechanic.getAddress() != null ? mechanic.getAddress() : "N/A"));
+        if (tvProfileDistance != null) tvProfileDistance.setText("Distance: " + (mechanic.getDistance() != null ? mechanic.getDistance() : "N/A"));
+
+        AlertDialog profileDialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setCancelable(true)
+                .create();
+
+        if (btnProfileCallMechanic != null) {
+            btnProfileCallMechanic.setOnClickListener(v -> {
+                profileDialog.dismiss();
+                onCallMechanic(mechanic, -1);
+            });
+        }
+
+        if (btnProfileSendRequest != null) {
+            btnProfileSendRequest.setOnClickListener(v -> {
+                profileDialog.dismiss();
+                onRequestMechanic(mechanic, -1);
+            });
+        }
+
+        if (tvProfileClose != null) {
+            tvProfileClose.setOnClickListener(v -> profileDialog.dismiss());
+        }
+
+        profileDialog.show();
     }
 
     @Override

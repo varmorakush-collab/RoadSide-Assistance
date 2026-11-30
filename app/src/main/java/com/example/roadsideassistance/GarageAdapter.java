@@ -22,6 +22,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
     public interface OnMechanicActionListener {
         void onRequestMechanic(GarageModel mechanic, int position);
         void onCallMechanic(GarageModel mechanic, int position);
+        void onMechanicClick(GarageModel mechanic, int position);
     }
 
     public GarageAdapter(List<GarageModel> garageList) {
@@ -53,6 +54,12 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
             String status = garage.getAvailabilityStatus();
             holder.tvAvailabilityBadge.setText(status != null && !status.isEmpty() ? status : "AVAILABLE 24/7");
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onMechanicClick(garage, holder.getBindingAdapterPosition());
+            }
+        });
 
         if (holder.btnRequestMechanic != null) {
             holder.btnRequestMechanic.setOnClickListener(v -> {

@@ -8,16 +8,18 @@
     android:layout_marginEnd="16dp"
     android:layout_marginBottom="8dp"
     app:cardBackgroundColor="@color/card_bg"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="18dp"
     app:cardElevation="4dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="#E2E8F0"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
+        <!-- Top Header: Mechanic Name & Rating -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,7 +31,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Apex Auto Garage &amp; Towing"
+                android:text="Apex Auto Mechanic &amp; Towing"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -40,64 +42,127 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_header_gradient"
                 android:paddingStart="10dp"
-                android:paddingTop="3dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="4.8 ★"
+                android:paddingBottom="4dp"
+                android:text="4.9 ★"
                 android:textColor="@color/text_white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvServiceType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="24/7 Towing &amp; Mechanical Repair"
-            android:textColor="@color/primary_orange"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvAddress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Address: Highway Cross Road, Sector 5"
-            android:textColor="@color/text_primary"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tvDistance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Distance: 2.5 km away"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
+        <!-- Availability Status Badge & Service Specialty -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCallGarage"
+            <TextView
+                android:id="@+id/tvAvailabilityBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#ECFDF5"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:text="AVAILABLE 24/7"
+                android:textColor="@color/success_green"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvServiceType"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:backgroundTint="@color/primary_orange"
-                android:text="Call Garage"
-                android:textColor="@color/text_white"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Engine, Brakes &amp; Towing Specialist"
+                android:textColor="@color/primary_orange"
                 android:textSize="12sp"
-                android:textStyle="bold"
-                app:cornerRadius="8dp" />
+                android:textStyle="bold" />
 
         </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="#F1F5F9" />
+
+        <!-- Address -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="Address"
+                android:src="@drawable/ic_location"
+                app:tint="@color/icon_tint" />
+
+            <TextView
+                android:id="@+id/tvAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Address: Highway Cross Road, Sector 5"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- Distance -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="Distance"
+                android:src="@drawable/ic_location"
+                app:tint="@color/primary_orange" />
+
+            <TextView
+                android:id="@+id/tvDistance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Distance: 1.2 km away"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- Action Button: Call Mechanic -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCallGarage"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/primary_orange"
+            android:text="Call Mechanic / Workshop"
+            android:textColor="@color/text_white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ic_phone"
+            app:iconGravity="textStart"
+            app:iconTint="@color/text_white" />
 
     </LinearLayout>
 

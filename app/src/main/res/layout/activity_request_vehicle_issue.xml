@@ -187,7 +187,47 @@
 
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Submit Button -->
+                    <!-- Section Header: Select Specialist Mechanic -->
+                    <TextView
+                        android:id="@+id/tvSectionMechanicsHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Select Available Specialist Mechanic"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvMechanicsSubtext"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Filtered mechanics matching your selected issue category:"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <!-- RecyclerView for Matching Mechanics -->
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvMatchingMechanics"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/tvNoMechanicsFound"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center"
+                        android:text="No mechanics available for selected category."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <!-- Submit Request Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSubmitIssueRequest"
                         android:layout_width="match_parent"
@@ -195,9 +235,9 @@
                         android:layout_marginTop="24dp"
                         android:backgroundTint="@color/primary_orange"
                         android:elevation="3dp"
-                        android:text="Request Specialist Mechanic"
+                        android:text="Send Request To Selected Mechanic"
                         android:textColor="@color/text_white"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
                         app:cornerRadius="14dp" />
 

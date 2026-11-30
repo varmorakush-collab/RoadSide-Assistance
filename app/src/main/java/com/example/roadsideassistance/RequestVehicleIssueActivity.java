@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.ProgressBar;
@@ -19,16 +20,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RequestVehicleIssueActivity extends AppCompatActivity {
@@ -43,9 +51,16 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
     private TextInputEditText etIssueDescription;
     private TextInputEditText etLocation;
 
+    private RecyclerView rvMatchingMechanics;
+    private TextView tvNoMechanicsFound;
     private MaterialButton btnSubmitIssueRequest;
     private ProgressBar progressBar;
     private TextView tvBackToMain;
+
+    private SelectMechanicAdapter mechanicAdapter;
+    private final List<GarageModel> allMechanics = new ArrayList<>();
+    private final List<GarageModel> matchingMechanics = new ArrayList<>();
+    private GarageModel selectedMechanic = null;
 
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
@@ -68,6 +83,9 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         initViews();
         setupDropdowns();
         setupTextWatchers();
+        setupMechanicsList();
+
+        fetchMechanicsFromFirebase();
 
         btnSubmitIssueRequest.setOnClickListener(v -> handleSubmitRequest());
         tvBackToMain.setOnClickListener(v -> finish());
@@ -84,6 +102,8 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         etIssueDescription = findViewById(R.id.etIssueDescription);
         etLocation = findViewById(R.id.etLocation);
 
+        rvMatchingMechanics = findViewById(R.id.rvMatchingMechanics);
+        tvNoMechanicsFound = findViewById(R.id.tvNoMechanicsFound);
         btnSubmitIssueRequest = findViewById(R.id.btnSubmitIssueRequest);
         progressBar = findViewById(R.id.progressBar);
         tvBackToMain = findViewById(R.id.tvBackToMain);
@@ -97,6 +117,11 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         String[] issueCategories = getResources().getStringArray(R.array.issue_categories);
         ArrayAdapter<String> issueAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, issueCategories);
         actvIssueCategory.setAdapter(issueAdapter);
+
+        actvIssueCategory.setOnItemClickListener((parent, view, position, id) -> {
+            String selectedCategory = (String) parent.getItemAtPosition(position);
+            filterMechanicsByIssueCategory(selectedCategory);
+        });
     }
 
     private void setupTextWatchers() {
@@ -122,6 +147,148 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         etLocation.addTextChangedListener(clearErrorWatcher);
     }
 
+    private void setupMechanicsList() {
+        rvMatchingMechanics.setLayoutManager(new LinearLayoutManager(this));
+        mechanicAdapter = new SelectMechanicAdapter(matchingMechanics, mechanic -> selectedMechanic = mechanic);
+        rvMatchingMechanics.setAdapter(mechanicAdapter);
+    }
+
+    private void fetchMechanicsFromFirebase() {
+        mDatabase.child("mechanics")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        allMechanics.clear();
+                        if (snapshot.exists()) {
+                            for (DataSnapshot snap : snapshot.getChildren()) {
+                                GarageModel model = snap.getValue(GarageModel.class);
+                                if (model != null) {
+                                    allMechanics.add(model);
+                                }
+                            }
+                        }
+
+                        if (allMechanics.isEmpty()) {
+                            populateDefaultMechanics();
+                        } else {
+                            filterMechanicsByIssueCategory(actvIssueCategory.getText() != null ? actvIssueCategory.getText().toString() : "");
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        populateDefaultMechanics();
+                    }
+                });
+    }
+
+    private void populateDefaultMechanics() {
+        allMechanics.clear();
+
+        allMechanics.add(new GarageModel(
+                "m1",
+                "Apex Engine & Brake Specialist",
+                "Highway Cross Road, Sector 5, Ahmedabad",
+                "1.2 km away",
+                "4.9",
+                "+919876543210",
+                "Engine Overhaul, Brakes & Repairs",
+                "AVAILABLE 24/7"
+        ));
+
+        allMechanics.add(new GarageModel(
+                "m2",
+                "Metro Express Towing & Mechanical Hub",
+                "S.G. Highway, Opp. Commerce Plaza, Ahmedabad",
+                "2.8 km away",
+                "4.8",
+                "+919123456780",
+                "Heavy Towing & Emergency Mechanical",
+                "AVAILABLE 24/7"
+        ));
+
+        allMechanics.add(new GarageModel(
+                "m3",
+                "Citywide Battery & Electrical Repair",
+                "Ring Road, Near Service Station, Ahmedabad",
+                "4.1 km away",
+                "4.7",
+                "+919988776655",
+                "Battery Jumpstart, Wiring & Electrical",
+                "AVAILABLE 24/7"
+        ));
+
+        allMechanics.add(new GarageModel(
+                "m4",
+                "National Engine & Clutch Specialist",
+                "Vastral Cross Road, Ring Road, Ahmedabad",
+                "5.5 km away",
+                "5.0",
+                "+919554433221",
+                "Engine Repair, Clutch & Gearbox",
+                "AVAILABLE 24/7"
+        ));
+
+        allMechanics.add(new GarageModel(
+                "m5",
+                "Royal Motors & Towing Recovery",
+                "Satellite Road, Near Star Mall, Ahmedabad",
+                "6.3 km away",
+                "4.8",
+                "+919887766554",
+                "Flatbed Towing & On-Site Repair",
+                "AVAILABLE 24/7"
+        ));
+
+        filterMechanicsByIssueCategory(actvIssueCategory.getText() != null ? actvIssueCategory.getText().toString() : "");
+    }
+
+    private void filterMechanicsByIssueCategory(String category) {
+        matchingMechanics.clear();
+        String catLower = category.toLowerCase();
+
+        if (TextUtils.isEmpty(category) || catLower.contains("other")) {
+            matchingMechanics.addAll(allMechanics);
+        } else {
+            for (GarageModel mech : allMechanics) {
+                String service = mech.getServiceType() != null ? mech.getServiceType().toLowerCase() : "";
+                if (catLower.contains("engine") && (service.contains("engine") || service.contains("mechanical"))) {
+                    matchingMechanics.add(mech);
+                } else if (catLower.contains("brake") && (service.contains("brake") || service.contains("repair"))) {
+                    matchingMechanics.add(mech);
+                } else if (catLower.contains("battery") && (service.contains("battery") || service.contains("electrical"))) {
+                    matchingMechanics.add(mech);
+                } else if (catLower.contains("tyre") && (service.contains("repair") || service.contains("towing"))) {
+                    matchingMechanics.add(mech);
+                } else if (catLower.contains("clutch") && (service.contains("engine") || service.contains("clutch") || service.contains("gearbox"))) {
+                    matchingMechanics.add(mech);
+                } else if (service.contains("repair") || service.contains("mechanical")) {
+                    matchingMechanics.add(mech);
+                }
+            }
+            if (matchingMechanics.isEmpty()) {
+                matchingMechanics.addAll(allMechanics);
+            }
+        }
+
+        if (!matchingMechanics.isEmpty()) {
+            selectedMechanic = matchingMechanics.get(0);
+        } else {
+            selectedMechanic = null;
+        }
+
+        mechanicAdapter = new SelectMechanicAdapter(matchingMechanics, mechanic -> selectedMechanic = mechanic);
+        rvMatchingMechanics.setAdapter(mechanicAdapter);
+
+        if (matchingMechanics.isEmpty()) {
+            tvNoMechanicsFound.setVisibility(View.VISIBLE);
+            rvMatchingMechanics.setVisibility(View.GONE);
+        } else {
+            tvNoMechanicsFound.setVisibility(View.GONE);
+            rvMatchingMechanics.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void handleSubmitRequest() {
         String vehicleType = actvVehicleType.getText() != null ? actvVehicleType.getText().toString().trim() : "";
         String issueCategory = actvIssueCategory.getText() != null ? actvIssueCategory.getText().toString().trim() : "";
@@ -143,7 +310,7 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         }
 
         if (TextUtils.isEmpty(issueCategory)) {
-            tilIssueCategory.setError("Please select an issue category (Engine, Brakes, etc.)");
+            tilIssueCategory.setError("Please select an issue category");
             if (focusView == null) focusView = actvIssueCategory;
             isValid = false;
         }
@@ -152,20 +319,17 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
             tilIssueDescription.setError("Please describe the specific issue");
             if (focusView == null) focusView = etIssueDescription;
             isValid = false;
-        } else if (issueDesc.length() < 3) {
-            tilIssueDescription.setError("Issue description is too short");
-            if (focusView == null) focusView = etIssueDescription;
-            isValid = false;
         }
 
         if (TextUtils.isEmpty(location)) {
-            tilLocation.setError("Current breakdown location is required");
+            tilLocation.setError("Current location is required");
             if (focusView == null) focusView = etLocation;
             isValid = false;
-        } else if (location.length() < 3) {
-            tilLocation.setError("Location address is too short");
-            if (focusView == null) focusView = etLocation;
-            isValid = false;
+        }
+
+        if (selectedMechanic == null) {
+            Toast.makeText(this, "Please select a mechanic from the list below", Toast.LENGTH_SHORT).show();
+            return;
         }
 
         if (!isValid) {
@@ -175,10 +339,10 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
             return;
         }
 
-        storeRequestInFirebase(vehicleType, issueCategory, issueDesc, location);
+        storeRequestInFirebase(vehicleType, issueCategory, issueDesc, location, selectedMechanic);
     }
 
-    private void storeRequestInFirebase(String vehicleType, String issueCategory, String issueDesc, String location) {
+    private void storeRequestInFirebase(String vehicleType, String issueCategory, String issueDesc, String location, GarageModel mechanic) {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
             showErrorPopup("Authentication Required", "Please log in again to submit an issue request.");
@@ -196,15 +360,7 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         }
 
         String fullIssueString = "[" + issueCategory + "] " + issueDesc;
-
-        String[] dummySpecialists = {
-                "Apex Auto Garage (Engine & Brakes Specialist - 4.9★ - Ph: +91 9876543210)",
-                "Metro Repair Hub (Transmission & Mechanical Tech - 4.8★ - Ph: +91 9123456780)",
-                "Citywide Roadside Service (Senior Mechanic - 4.9★ - Ph: +91 9988776655)",
-                "National Highway Service Station (Master Repair Tech - 5.0★ - Ph: +91 9554433221)"
-        };
-        int randomIndex = (int) (Math.random() * dummySpecialists.length);
-        String assignedTechnician = dummySpecialists[randomIndex];
+        String assignedTechnician = mechanic.getName() + " (" + mechanic.getServiceType() + " - Ph: " + mechanic.getPhone() + ")";
 
         Map<String, Object> requestMap = new HashMap<>();
         requestMap.put("requestId", requestId);
@@ -221,7 +377,7 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
                 .addOnCompleteListener(task -> {
                     showLoading(false);
                     if (task.isSuccessful()) {
-                        showSuccessPopup(issueCategory);
+                        showSuccessPopup(mechanic);
                     } else {
                         Exception e = task.getException();
                         String msg = e != null ? e.getMessage() : "Failed to store request.";
@@ -234,10 +390,10 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
                 });
     }
 
-    private void showSuccessPopup(String issueCategory) {
+    private void showSuccessPopup(GarageModel mechanic) {
         new AlertDialog.Builder(this)
-                .setTitle("Vehicle Issue Reported")
-                .setMessage("Your " + issueCategory + " request has been submitted successfully! A specialist mechanic has been assigned.")
+                .setTitle("Request Sent to " + mechanic.getName())
+                .setMessage("Your breakdown details and location have been sent successfully to " + mechanic.getName() + " (" + mechanic.getPhone() + ")!")
                 .setIcon(R.drawable.ic_check_circle)
                 .setCancelable(false)
                 .setPositiveButton("OK", (dialog, which) -> {

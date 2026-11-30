@@ -33,10 +33,15 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         GarageModel garage = garageList.get(position);
         holder.tvGarageName.setText(garage.getName() != null ? garage.getName() : "N/A");
-        holder.tvServiceType.setText(garage.getServiceType() != null ? garage.getServiceType() : "General Repairs & Towing");
+        holder.tvServiceType.setText(garage.getServiceType() != null ? garage.getServiceType() : "General Mechanical Repairs");
         holder.tvAddress.setText("Address: " + (garage.getAddress() != null ? garage.getAddress() : "N/A"));
         holder.tvDistance.setText("Distance: " + (garage.getDistance() != null ? garage.getDistance() : "N/A"));
-        holder.tvRating.setText(garage.getRating() != null ? garage.getRating() + " ★" : "4.8 ★");
+        holder.tvRating.setText(garage.getRating() != null ? garage.getRating() + " ★" : "4.9 ★");
+
+        if (holder.tvAvailabilityBadge != null) {
+            String status = garage.getAvailabilityStatus();
+            holder.tvAvailabilityBadge.setText(status != null && !status.isEmpty() ? status : "AVAILABLE 24/7");
+        }
 
         holder.btnCallGarage.setOnClickListener(v -> {
             if (garage.getPhone() != null && !garage.getPhone().isEmpty()) {
@@ -53,7 +58,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvGarageName, tvServiceType, tvAddress, tvDistance, tvRating;
+        TextView tvGarageName, tvServiceType, tvAddress, tvDistance, tvRating, tvAvailabilityBadge;
         MaterialButton btnCallGarage;
 
         public ViewHolder(@NonNull View itemView) {
@@ -63,6 +68,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
             tvAddress = itemView.findViewById(R.id.tvAddress);
             tvDistance = itemView.findViewById(R.id.tvDistance);
             tvRating = itemView.findViewById(R.id.tvRating);
+            tvAvailabilityBadge = itemView.findViewById(R.id.tvAvailabilityBadge);
             btnCallGarage = itemView.findViewById(R.id.btnCallGarage);
         }
     }

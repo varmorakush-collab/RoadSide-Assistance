@@ -8,12 +8,13 @@ public class GarageModel {
     private String rating;
     private String phone;
     private String serviceType;
+    private String availabilityStatus;
 
     public GarageModel() {
-        // Default constructor
+        // Default constructor for Firebase
     }
 
-    public GarageModel(String id, String name, String address, String distance, String rating, String phone, String serviceType) {
+    public GarageModel(String id, String name, String address, String distance, String rating, String phone, String serviceType, String availabilityStatus) {
         this.id = id;
         this.name = name;
         this.address = address;
@@ -21,6 +22,7 @@ public class GarageModel {
         this.rating = rating;
         this.phone = phone;
         this.serviceType = serviceType;
+        this.availabilityStatus = availabilityStatus;
     }
 
     public String getId() {
@@ -77,5 +79,13 @@ public class GarageModel {
 
     public void setServiceType(String serviceType) {
         this.serviceType = serviceType;
+    }
+
+    public String getAvailabilityStatus() {
+        return availabilityStatus;
+    }
+
+    public void setAvailabilityStatus(String availabilityStatus) {
+        this.availabilityStatus = availabilityStatus;
     }
 }

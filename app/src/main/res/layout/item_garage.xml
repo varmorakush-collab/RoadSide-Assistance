@@ -148,21 +148,46 @@
 
         </LinearLayout>
 
-        <!-- Action Button: Call Mechanic -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCallGarage"
+        <!-- Action Buttons Row: Request & Call -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:backgroundTint="@color/primary_orange"
-            android:text="Call Mechanic / Workshop"
-            android:textColor="@color/text_white"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp"
-            app:icon="@drawable/ic_phone"
-            app:iconGravity="textStart"
-            app:iconTint="@color/text_white" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRequestMechanic"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/primary_orange"
+                android:text="Send Request"
+                android:textColor="@color/text_white"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp" />
+
+            <Space
+                android:layout_width="10dp"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCallGarage"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:text="Call"
+                android:textColor="@color/primary_orange"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp"
+                app:icon="@drawable/ic_phone"
+                app:iconGravity="textStart"
+                app:iconTint="@color/primary_orange"
+                app:strokeColor="@color/primary_orange"
+                app:strokeWidth="1dp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

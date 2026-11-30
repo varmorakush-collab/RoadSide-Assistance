@@ -17,9 +17,20 @@ import java.util.List;
 public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder> {
 
     private final List<GarageModel> garageList;
+    private final OnMechanicActionListener listener;
+
+    public interface OnMechanicActionListener {
+        void onRequestMechanic(GarageModel mechanic, int position);
+        void onCallMechanic(GarageModel mechanic, int position);
+    }
 
     public GarageAdapter(List<GarageModel> garageList) {
+        this(garageList, null);
+    }
+
+    public GarageAdapter(List<GarageModel> garageList, OnMechanicActionListener listener) {
         this.garageList = garageList;
+        this.listener = listener;
     }
 
     @NonNull
@@ -43,8 +54,18 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
             holder.tvAvailabilityBadge.setText(status != null && !status.isEmpty() ? status : "AVAILABLE 24/7");
         }
 
+        if (holder.btnRequestMechanic != null) {
+            holder.btnRequestMechanic.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onRequestMechanic(garage, holder.getBindingAdapterPosition());
+                }
+            });
+        }
+
         holder.btnCallGarage.setOnClickListener(v -> {
-            if (garage.getPhone() != null && !garage.getPhone().isEmpty()) {
+            if (listener != null) {
+                listener.onCallMechanic(garage, holder.getBindingAdapterPosition());
+            } else if (garage.getPhone() != null && !garage.getPhone().isEmpty()) {
                 Intent intent = new Intent(Intent.ACTION_DIAL);
                 intent.setData(Uri.parse("tel:" + garage.getPhone()));
                 holder.itemView.getContext().startActivity(intent);
@@ -59,7 +80,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvGarageName, tvServiceType, tvAddress, tvDistance, tvRating, tvAvailabilityBadge;
-        MaterialButton btnCallGarage;
+        MaterialButton btnCallGarage, btnRequestMechanic;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -70,6 +91,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
             tvRating = itemView.findViewById(R.id.tvRating);
             tvAvailabilityBadge = itemView.findViewById(R.id.tvAvailabilityBadge);
             btnCallGarage = itemView.findViewById(R.id.btnCallGarage);
+            btnRequestMechanic = itemView.findViewById(R.id.btnRequestMechanic);
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.example.roadsideassistance;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
@@ -8,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,6 +19,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.ChipGroup;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -23,9 +28,11 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class GarageListActivity extends AppCompatActivity {
+public class GarageListActivity extends AppCompatActivity implements GarageAdapter.OnMechanicActionListener {
 
     private RecyclerView rvGarages;
     private TextView tvEmptyState;
@@ -38,6 +45,12 @@ public class GarageListActivity extends AppCompatActivity {
     private String currentCategoryFilter = "all";
 
     private DatabaseReference mDatabase;
+
+    // Passed Intent Extras from Vehicle Issue Form
+    private String passedVehicleType;
+    private String passedIssueCategory;
+    private String passedIssueDesc;
+    private String passedLocation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,16 +66,39 @@ public class GarageListActivity extends AppCompatActivity {
 
         mDatabase = FirebaseDatabase.getInstance().getReference();
 
+        // Read Passed Extras
+        if (getIntent() != null) {
+            passedVehicleType = getIntent().getStringExtra("vehicleType");
+            passedIssueCategory = getIntent().getStringExtra("issueCategory");
+            passedIssueDesc = getIntent().getStringExtra("issueDesc");
+            passedLocation = getIntent().getStringExtra("location");
+        }
+
         rvGarages = findViewById(R.id.rvGarages);
         tvEmptyState = findViewById(R.id.tvEmptyState);
         progressBar = findViewById(R.id.progressBar);
         chipGroupCategory = findViewById(R.id.chipGroupCategory);
 
         rvGarages.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new GarageAdapter(filteredMechanics);
+        adapter = new GarageAdapter(filteredMechanics, this);
         rvGarages.setAdapter(adapter);
 
         setupFilters();
+
+        if (passedIssueCategory != null) {
+            String catLower = passedIssueCategory.toLowerCase();
+            if (catLower.contains("engine") || catLower.contains("brake")) {
+                currentCategoryFilter = "engine_brakes";
+                if (chipGroupCategory != null) chipGroupCategory.check(R.id.chipEngineBrakes);
+            } else if (catLower.contains("towing") || catLower.contains("tyre") || catLower.contains("flat")) {
+                currentCategoryFilter = "towing";
+                if (chipGroupCategory != null) chipGroupCategory.check(R.id.chipTowing);
+            } else if (catLower.contains("battery") || catLower.contains("electrical")) {
+                currentCategoryFilter = "electrical";
+                if (chipGroupCategory != null) chipGroupCategory.check(R.id.chipElectrical);
+            }
+        }
+
         fetchMechanicsFromFirebase();
     }
 
@@ -103,7 +139,6 @@ public class GarageListActivity extends AppCompatActivity {
                             }
                         }
 
-                        // If Firebase is empty, load static default mechanics & save to Firebase
                         if (allMechanics.isEmpty()) {
                             loadAndSaveDefaultMechanics();
                         } else {
@@ -181,7 +216,6 @@ public class GarageListActivity extends AppCompatActivity {
 
         allMechanics.addAll(defaultList);
 
-        // Populate node in Firebase so database maintains mechanics
         for (GarageModel mech : defaultList) {
             mDatabase.child("mechanics").child(mech.getId()).setValue(mech);
         }
@@ -228,6 +262,73 @@ public class GarageListActivity extends AppCompatActivity {
             if (tvEmptyState != null) {
                 tvEmptyState.setVisibility(View.GONE);
             }
+        }
+    }
+
+    @Override
+    public void onRequestMechanic(GarageModel mechanic, int position) {
+        if (mechanic == null) return;
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            Toast.makeText(this, "Please log in to send a request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String vType = passedVehicleType != null ? passedVehicleType : "Car";
+        String cat = passedIssueCategory != null ? passedIssueCategory : "General Issue";
+        String desc = passedIssueDesc != null ? passedIssueDesc : "Roadside breakdown assistance";
+        String loc = passedLocation != null ? passedLocation : "Current location";
+
+        String userId = currentUser.getUid();
+        String userEmail = currentUser.getEmail() != null ? currentUser.getEmail() : "Unknown";
+        String requestId = mDatabase.child("battery_requests").push().getKey();
+
+        if (requestId == null) {
+            requestId = "mech_" + System.currentTimeMillis();
+        }
+
+        String fullIssueString = "[" + cat + "] " + desc;
+        String assignedTechnician = mechanic.getName() + " (" + mechanic.getServiceType() + " - Ph: " + mechanic.getPhone() + ")";
+
+        Map<String, Object> requestMap = new HashMap<>();
+        requestMap.put("requestId", requestId);
+        requestMap.put("userId", userId);
+        requestMap.put("userEmail", userEmail);
+        requestMap.put("vehicleType", vType);
+        requestMap.put("issue", fullIssueString);
+        requestMap.put("location", loc);
+        requestMap.put("status", "pending");
+        requestMap.put("assignedTechnician", assignedTechnician);
+        requestMap.put("createdAt", System.currentTimeMillis());
+
+        mDatabase.child("battery_requests").child(requestId).setValue(requestMap)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        new AlertDialog.Builder(GarageListActivity.this)
+                                .setTitle("Request Sent to " + mechanic.getName())
+                                .setMessage("Your breakdown details and location have been sent successfully to " + mechanic.getName() + " (" + mechanic.getPhone() + ")!")
+                                .setIcon(R.drawable.ic_check_circle)
+                                .setCancelable(false)
+                                .setPositiveButton("OK", (dialog, which) -> {
+                                    Intent intent = new Intent(GarageListActivity.this, MainActivity.class);
+                                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                    startActivity(intent);
+                                    finish();
+                                })
+                                .show();
+                    } else {
+                        Toast.makeText(GarageListActivity.this, "Failed to send request. Try again.", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    @Override
+    public void onCallMechanic(GarageModel mechanic, int position) {
+        if (mechanic != null && mechanic.getPhone() != null && !mechanic.getPhone().isEmpty()) {
+            Intent intent = new Intent(Intent.ACTION_DIAL);
+            intent.setData(Uri.parse("tel:" + mechanic.getPhone()));
+            startActivity(intent);
         }
     }
 }

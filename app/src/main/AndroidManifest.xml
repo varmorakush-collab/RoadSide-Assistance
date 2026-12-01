@@ -112,6 +112,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Favorite & Contacted Mechanics Activity -->
+        <activity
+            android:name=".FavoriteContactedMechanicsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Feedback Activity -->
         <activity
             android:name=".FeedbackActivity"

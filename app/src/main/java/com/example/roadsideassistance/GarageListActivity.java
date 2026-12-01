@@ -402,6 +402,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
     @Override
     public void onRequestMechanic(GarageModel mechanic, int position) {
         if (mechanic == null) return;
+        saveContactedMechanic(mechanic);
 
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
@@ -459,10 +460,21 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
 
     @Override
     public void onCallMechanic(GarageModel mechanic, int position) {
-        if (mechanic != null && mechanic.getPhone() != null && !mechanic.getPhone().isEmpty()) {
-            Intent intent = new Intent(Intent.ACTION_DIAL);
-            intent.setData(Uri.parse("tel:" + mechanic.getPhone()));
-            startActivity(intent);
+        if (mechanic != null) {
+            saveContactedMechanic(mechanic);
+            if (mechanic.getPhone() != null && !mechanic.getPhone().isEmpty()) {
+                Intent intent = new Intent(Intent.ACTION_DIAL);
+                intent.setData(Uri.parse("tel:" + mechanic.getPhone()));
+                startActivity(intent);
+            }
         }
+    }
+
+    private void saveContactedMechanic(GarageModel mechanic) {
+        if (mechanic == null || mechanic.getId() == null) return;
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) return;
+        String userId = currentUser.getUid();
+        mDatabase.child("contacted_mechanics").child(userId).child(mechanic.getId()).setValue(mechanic);
     }
 }

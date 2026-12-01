@@ -43,6 +43,9 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnNearbyGarages = findViewById(R.id.btnNearbyGarages);
         View cardNearbyGarages = findViewById(R.id.cardNearbyGarages);
 
+        MaterialButton btnFavoriteMechanics = findViewById(R.id.btnFavoriteMechanics);
+        View cardFavoriteMechanics = findViewById(R.id.cardFavoriteMechanics);
+
         MaterialButton btnBatteryHistory = findViewById(R.id.btnBatteryHistory);
         MaterialButton btnFuelHistory = findViewById(R.id.btnFuelHistory);
         MaterialButton btnTowingHistory = findViewById(R.id.btnTowingHistory);
@@ -95,6 +98,13 @@ public class MainActivity extends AppCompatActivity {
         };
         if (btnNearbyGarages != null) btnNearbyGarages.setOnClickListener(garagesListener);
         if (cardNearbyGarages != null) cardNearbyGarages.setOnClickListener(garagesListener);
+
+        View.OnClickListener favoriteMechanicsListener = v -> {
+            Intent intent = new Intent(MainActivity.this, FavoriteContactedMechanicsActivity.class);
+            startActivity(intent);
+        };
+        if (btnFavoriteMechanics != null) btnFavoriteMechanics.setOnClickListener(favoriteMechanicsListener);
+        if (cardFavoriteMechanics != null) cardFavoriteMechanics.setOnClickListener(favoriteMechanicsListener);
 
         View.OnClickListener batteryHistoryListener = v -> {
             Intent intent = new Intent(MainActivity.this, BatteryRequestHistoryActivity.class);

@@ -304,6 +304,17 @@ public class FavoriteContactedMechanicsActivity extends AppCompatActivity implem
             });
         }
 
+        MaterialButton btnProfileRateMechanic = dialogView.findViewById(R.id.btnProfileRateMechanic);
+        if (btnProfileRateMechanic != null) {
+            btnProfileRateMechanic.setOnClickListener(v -> {
+                profileDialog.dismiss();
+                Intent intent = new Intent(this, FeedbackActivity.class);
+                intent.putExtra("mechanicId", mechanic.getId());
+                intent.putExtra("mechanicName", mechanic.getName());
+                startActivity(intent);
+            });
+        }
+
         if (tvProfileClose != null) {
             tvProfileClose.setOnClickListener(v -> profileDialog.dismiss());
         }

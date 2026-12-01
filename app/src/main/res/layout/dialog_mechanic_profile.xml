@@ -238,6 +238,21 @@
             app:strokeColor="@color/primary_orange"
             app:strokeWidth="1dp" />
 
+        <!-- Rate Mechanic Action -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnProfileRateMechanic"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="Rate / Write Review ⭐"
+            android:textColor="@color/primary_orange"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/primary_orange"
+            app:strokeWidth="1dp" />
+
         <!-- Close Link -->
         <TextView
             android:id="@+id/tvProfileClose"

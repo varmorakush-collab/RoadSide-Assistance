@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -12,17 +13,21 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder> {
 
     private final List<GarageModel> garageList;
     private final OnMechanicActionListener listener;
+    private Set<String> favoriteIds = new HashSet<>();
 
     public interface OnMechanicActionListener {
         void onRequestMechanic(GarageModel mechanic, int position);
         void onCallMechanic(GarageModel mechanic, int position);
         void onMechanicClick(GarageModel mechanic, int position);
+        void onToggleFavorite(GarageModel mechanic, int position, boolean isFavorite);
     }
 
     public GarageAdapter(List<GarageModel> garageList) {
@@ -32,6 +37,11 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
     public GarageAdapter(List<GarageModel> garageList, OnMechanicActionListener listener) {
         this.garageList = garageList;
         this.listener = listener;
+    }
+
+    public void setFavoriteIds(Set<String> favoriteIds) {
+        this.favoriteIds = favoriteIds != null ? favoriteIds : new HashSet<>();
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -53,6 +63,29 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
         if (holder.tvAvailabilityBadge != null) {
             String status = garage.getAvailabilityStatus();
             holder.tvAvailabilityBadge.setText(status != null && !status.isEmpty() ? status : "AVAILABLE 24/7");
+        }
+
+        boolean isFav = garage.getId() != null && favoriteIds.contains(garage.getId());
+        if (holder.ibFavorite != null) {
+            if (isFav) {
+                holder.ibFavorite.setImageResource(R.drawable.ic_heart_filled);
+            } else {
+                holder.ibFavorite.setImageResource(R.drawable.ic_heart_outline);
+            }
+
+            holder.ibFavorite.setOnClickListener(v -> {
+                boolean newFavState = !favoriteIds.contains(garage.getId());
+                if (newFavState) {
+                    favoriteIds.add(garage.getId());
+                    holder.ibFavorite.setImageResource(R.drawable.ic_heart_filled);
+                } else {
+                    favoriteIds.remove(garage.getId());
+                    holder.ibFavorite.setImageResource(R.drawable.ic_heart_outline);
+                }
+                if (listener != null) {
+                    listener.onToggleFavorite(garage, holder.getBindingAdapterPosition(), newFavState);
+                }
+            });
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -88,6 +121,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvGarageName, tvServiceType, tvAddress, tvDistance, tvRating, tvAvailabilityBadge;
         MaterialButton btnCallGarage, btnRequestMechanic;
+        ImageButton ibFavorite;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -99,6 +133,7 @@ public class GarageAdapter extends RecyclerView.Adapter<GarageAdapter.ViewHolder
             tvAvailabilityBadge = itemView.findViewById(R.id.tvAvailabilityBadge);
             btnCallGarage = itemView.findViewById(R.id.btnCallGarage);
             btnRequestMechanic = itemView.findViewById(R.id.btnRequestMechanic);
+            ibFavorite = itemView.findViewById(R.id.ibFavorite);
         }
     }
 }

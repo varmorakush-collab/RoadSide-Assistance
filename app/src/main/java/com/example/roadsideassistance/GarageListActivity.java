@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,8 +31,10 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class GarageListActivity extends AppCompatActivity implements GarageAdapter.OnMechanicActionListener {
 
@@ -43,6 +46,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
     private GarageAdapter adapter;
     private final List<GarageModel> allMechanics = new ArrayList<>();
     private final List<GarageModel> filteredMechanics = new ArrayList<>();
+    private final Set<String> favoriteMechanicIds = new HashSet<>();
     private String currentCategoryFilter = "all";
 
     private DatabaseReference mDatabase;
@@ -100,6 +104,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
             }
         }
 
+        fetchFavoriteMechanics();
         fetchMechanicsFromFirebase();
     }
 
@@ -118,6 +123,30 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
                 filterMechanics(currentCategoryFilter);
             });
         }
+    }
+
+    private void fetchFavoriteMechanics() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) return;
+
+        mDatabase.child("favorite_mechanics").child(currentUser.getUid())
+                .addValueEventListener(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        favoriteMechanicIds.clear();
+                        if (snapshot.exists()) {
+                            for (DataSnapshot snap : snapshot.getChildren()) {
+                                favoriteMechanicIds.add(snap.getKey());
+                            }
+                        }
+                        if (adapter != null) {
+                            adapter.setFavoriteIds(favoriteMechanicIds);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {}
+                });
     }
 
     private void fetchMechanicsFromFirebase() {
@@ -271,6 +300,36 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
         showMechanicProfileDialog(mechanic);
     }
 
+    @Override
+    public void onToggleFavorite(GarageModel mechanic, int position, boolean isFavorite) {
+        if (mechanic == null || mechanic.getId() == null) return;
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            Toast.makeText(this, "Please log in to save favorites", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String userId = currentUser.getUid();
+        DatabaseReference favRef = mDatabase.child("favorite_mechanics").child(userId).child(mechanic.getId());
+
+        if (isFavorite) {
+            favRef.setValue(mechanic)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(GarageListActivity.this, "Saved " + mechanic.getName() + " to Favorites! ❤️", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+        } else {
+            favRef.removeValue()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(GarageListActivity.this, "Removed " + mechanic.getName() + " from Favorites", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+        }
+    }
+
     private void showMechanicProfileDialog(GarageModel mechanic) {
         if (mechanic == null) return;
 
@@ -284,6 +343,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
         TextView tvProfileAddress = dialogView.findViewById(R.id.tvProfileAddress);
         TextView tvProfileDistance = dialogView.findViewById(R.id.tvProfileDistance);
 
+        ImageButton ibProfileFavorite = dialogView.findViewById(R.id.ibProfileFavorite);
         MaterialButton btnProfileCallMechanic = dialogView.findViewById(R.id.btnProfileCallMechanic);
         MaterialButton btnProfileSendRequest = dialogView.findViewById(R.id.btnProfileSendRequest);
         TextView tvProfileClose = dialogView.findViewById(R.id.tvProfileClose);
@@ -294,6 +354,24 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
         if (tvProfileSpecialty != null) tvProfileSpecialty.setText(mechanic.getServiceType() != null ? mechanic.getServiceType() : "General Repairs & Towing");
         if (tvProfileAddress != null) tvProfileAddress.setText("Address: " + (mechanic.getAddress() != null ? mechanic.getAddress() : "N/A"));
         if (tvProfileDistance != null) tvProfileDistance.setText("Distance: " + (mechanic.getDistance() != null ? mechanic.getDistance() : "N/A"));
+
+        if (ibProfileFavorite != null) {
+            boolean isFav = mechanic.getId() != null && favoriteMechanicIds.contains(mechanic.getId());
+            ibProfileFavorite.setImageResource(isFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);
+
+            ibProfileFavorite.setOnClickListener(v -> {
+                boolean newFavState = !favoriteMechanicIds.contains(mechanic.getId());
+                if (newFavState) {
+                    favoriteMechanicIds.add(mechanic.getId());
+                    ibProfileFavorite.setImageResource(R.drawable.ic_heart_filled);
+                } else {
+                    favoriteMechanicIds.remove(mechanic.getId());
+                    ibProfileFavorite.setImageResource(R.drawable.ic_heart_outline);
+                }
+                adapter.setFavoriteIds(favoriteMechanicIds);
+                onToggleFavorite(mechanic, -1, newFavState);
+            });
+        }
 
         AlertDialog profileDialog = new AlertDialog.Builder(this)
                 .setView(dialogView)

@@ -244,6 +244,17 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
                 "AVAILABLE 24/7"
         ));
 
+        defaultList.add(new GarageModel(
+                "m6",
+                "Speedy Tyre Puncture & Mobile Service",
+                "Ring Road Bypass, Near Toll Plaza, Ahmedabad",
+                "1.8 km away",
+                "4.9",
+                "+919776655443",
+                "Tyre Puncture Repair, Stepney Change & Wheel Balancing",
+                "AVAILABLE 24/7"
+        ));
+
         allMechanics.addAll(defaultList);
 
         for (GarageModel mech : defaultList) {
@@ -268,7 +279,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
         } else if ("towing".equalsIgnoreCase(category)) {
             for (GarageModel model : allMechanics) {
                 String type = model.getServiceType() != null ? model.getServiceType().toLowerCase() : "";
-                if (type.contains("towing") || type.contains("recovery") || type.contains("flatbed")) {
+                if (type.contains("towing") || type.contains("recovery") || type.contains("flatbed") || type.contains("tyre") || type.contains("puncture")) {
                     filteredMechanics.add(model);
                 }
             }

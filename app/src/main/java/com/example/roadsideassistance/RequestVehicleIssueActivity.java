@@ -157,6 +157,7 @@ public class RequestVehicleIssueActivity extends AppCompatActivity {
         intent.putExtra("issueCategory", issueCategory);
         intent.putExtra("issueDesc", issueDesc);
         intent.putExtra("location", location);
+        intent.putExtra("requestTable", "vehicle_issue_requests");
         startActivity(intent);
     }
 }

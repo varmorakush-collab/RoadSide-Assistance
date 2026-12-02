@@ -56,6 +56,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
     private String passedIssueCategory;
     private String passedIssueDesc;
     private String passedLocation;
+    private String passedRequestTable = "battery_requests";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +78,10 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
             passedIssueCategory = getIntent().getStringExtra("issueCategory");
             passedIssueDesc = getIntent().getStringExtra("issueDesc");
             passedLocation = getIntent().getStringExtra("location");
+            String reqTable = getIntent().getStringExtra("requestTable");
+            if (reqTable != null && !reqTable.isEmpty()) {
+                passedRequestTable = reqTable;
+            }
         }
 
         rvGarages = findViewById(R.id.rvGarages);
@@ -439,7 +444,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
 
         String userId = currentUser.getUid();
         String userEmail = currentUser.getEmail() != null ? currentUser.getEmail() : "Unknown";
-        String requestId = mDatabase.child("battery_requests").push().getKey();
+        String requestId = mDatabase.child(passedRequestTable).push().getKey();
 
         if (requestId == null) {
             requestId = "mech_" + System.currentTimeMillis();
@@ -459,7 +464,7 @@ public class GarageListActivity extends AppCompatActivity implements GarageAdapt
         requestMap.put("assignedTechnician", assignedTechnician);
         requestMap.put("createdAt", System.currentTimeMillis());
 
-        mDatabase.child("battery_requests").child(requestId).setValue(requestMap)
+        mDatabase.child(passedRequestTable).child(requestId).setValue(requestMap)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         new AlertDialog.Builder(GarageListActivity.this)

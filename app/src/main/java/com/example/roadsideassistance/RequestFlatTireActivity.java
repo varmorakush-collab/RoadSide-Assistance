@@ -131,12 +131,13 @@ public class RequestFlatTireActivity extends AppCompatActivity {
             return;
         }
 
-        // Navigate to GarageListActivity with Intent Extras for Task 2 & Task 3
+        // Navigate to GarageListActivity with Intent Extras for Task 2 & Task 3 (storing in flat_tire_requests)
         Intent intent = new Intent(RequestFlatTireActivity.this, GarageListActivity.class);
         intent.putExtra("vehicleType", vehicleType);
-        intent.putExtra("issueCategory", "Towing"); // Maps to tyre/towing specialists in GarageListActivity
+        intent.putExtra("issueCategory", "Towing");
         intent.putExtra("issueDesc", issueDesc);
         intent.putExtra("location", location);
+        intent.putExtra("requestTable", "flat_tire_requests");
         startActivity(intent);
     }
 }

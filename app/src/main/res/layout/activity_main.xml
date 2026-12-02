@@ -200,6 +200,88 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Hero Banner 0.5: Flat Tire Assistance -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRequestFlatTire"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/card_bg"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/primary_orange"
+                app:strokeWidth="1.5dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/badgeFlatTire"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#26FF6B00"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:text="PUNCTURE &amp; TYRE CHANGE"
+                        android:textColor="@color/primary_orange"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_alignTop="@id/badgeFlatTire"
+                        android:alpha="0.8"
+                        android:contentDescription="Flat Tire"
+                        android:src="@drawable/ic_car"
+                        app:tint="@color/primary_orange" />
+
+                    <TextView
+                        android:id="@+id/tvFlatTireTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/badgeFlatTire"
+                        android:layout_marginTop="12dp"
+                        android:text="Flat Tyre / Puncture Help?"
+                        android:textColor="@color/text_primary"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvFlatTireDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/tvFlatTireTitle"
+                        android:layout_marginTop="4dp"
+                        android:text="Request emergency puncture repair, spare tyre replacement, or mobile tyre service instantly."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRequestFlatTire"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_below="@id/tvFlatTireDesc"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="@color/primary_orange"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Flat Tire Help"
+                        android:textColor="@color/text_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="10dp"
+                        app:elevation="2dp" />
+
+                </RelativeLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Hero Banner 1: Request Battery Help -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardRequestBattery"

@@ -112,6 +112,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Flat Tire Assistance Request Activity -->
+        <activity
+            android:name=".RequestFlatTireActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Favorite & Contacted Mechanics Activity -->
         <activity
             android:name=".FavoriteContactedMechanicsActivity"

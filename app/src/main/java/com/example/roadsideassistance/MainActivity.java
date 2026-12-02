@@ -35,10 +35,12 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnRequestFuel = findViewById(R.id.btnRequestFuel);
         MaterialButton btnRequestTowing = findViewById(R.id.btnRequestTowing);
         MaterialButton btnRequestVehicleIssue = findViewById(R.id.btnRequestVehicleIssue);
+        MaterialButton btnRequestFlatTire = findViewById(R.id.btnRequestFlatTire);
         View cardRequestBattery = findViewById(R.id.cardRequestBattery);
         View cardRequestFuel = findViewById(R.id.cardRequestFuel);
         View cardRequestTowing = findViewById(R.id.cardRequestTowing);
         View cardRequestVehicleIssue = findViewById(R.id.cardRequestVehicleIssue);
+        View cardRequestFlatTire = findViewById(R.id.cardRequestFlatTire);
 
         MaterialButton btnNearbyGarages = findViewById(R.id.btnNearbyGarages);
         View cardNearbyGarages = findViewById(R.id.cardNearbyGarages);
@@ -70,6 +72,13 @@ public class MainActivity extends AppCompatActivity {
         };
         if (btnRequestVehicleIssue != null) btnRequestVehicleIssue.setOnClickListener(vehicleIssueListener);
         if (cardRequestVehicleIssue != null) cardRequestVehicleIssue.setOnClickListener(vehicleIssueListener);
+
+        View.OnClickListener flatTireListener = v -> {
+            Intent intent = new Intent(MainActivity.this, RequestFlatTireActivity.class);
+            startActivity(intent);
+        };
+        if (btnRequestFlatTire != null) btnRequestFlatTire.setOnClickListener(flatTireListener);
+        if (cardRequestFlatTire != null) cardRequestFlatTire.setOnClickListener(flatTireListener);
 
         View.OnClickListener batteryListener = v -> {
             Intent intent = new Intent(MainActivity.this, RequestBatteryActivity.class);

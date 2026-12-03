@@ -51,7 +51,7 @@ public class FlatTireRequestHistoryActivity extends AppCompatActivity implements
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_battery_request_history);
+        setContentView(R.layout.activity_flat_tire_request_history);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -156,7 +156,7 @@ public class FlatTireRequestHistoryActivity extends AppCompatActivity implements
     public void onEdit(BatteryRequest request, int position) {
         if (request == null || request.getRequestId() == null) return;
 
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_request, null);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_flat_tire, null);
         AutoCompleteTextView actvEditVehicle = dialogView.findViewById(R.id.actvEditVehicle);
         TextInputEditText etEditIssue = dialogView.findViewById(R.id.etEditIssue);
         TextInputEditText etEditLocation = dialogView.findViewById(R.id.etEditLocation);

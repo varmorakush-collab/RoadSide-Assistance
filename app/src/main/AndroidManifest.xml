@@ -130,6 +130,18 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Vehicle Issue Request History Activity -->
+        <activity
+            android:name=".VehicleIssueRequestHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Flat Tire Request History Activity -->
+        <activity
+            android:name=".FlatTireRequestHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

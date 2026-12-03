@@ -51,9 +51,13 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnBatteryHistory = findViewById(R.id.btnBatteryHistory);
         MaterialButton btnFuelHistory = findViewById(R.id.btnFuelHistory);
         MaterialButton btnTowingHistory = findViewById(R.id.btnTowingHistory);
+        MaterialButton btnVehicleIssueHistory = findViewById(R.id.btnVehicleIssueHistory);
+        MaterialButton btnFlatTireHistory = findViewById(R.id.btnFlatTireHistory);
         View cardBatteryHistory = findViewById(R.id.cardBatteryHistory);
         View cardFuelHistory = findViewById(R.id.cardFuelHistory);
         View cardTowingHistory = findViewById(R.id.cardTowingHistory);
+        View cardVehicleIssueHistory = findViewById(R.id.cardVehicleIssueHistory);
+        View cardFlatTireHistory = findViewById(R.id.cardFlatTireHistory);
 
         MaterialButton btnViewProfile = findViewById(R.id.btnViewProfile);
         MaterialButton btnChangePassword = findViewById(R.id.btnChangePassword);
@@ -135,6 +139,20 @@ public class MainActivity extends AppCompatActivity {
         };
         if (btnTowingHistory != null) btnTowingHistory.setOnClickListener(towingHistoryListener);
         if (cardTowingHistory != null) cardTowingHistory.setOnClickListener(towingHistoryListener);
+
+        View.OnClickListener vehicleIssueHistoryListener = v -> {
+            Intent intent = new Intent(MainActivity.this, VehicleIssueRequestHistoryActivity.class);
+            startActivity(intent);
+        };
+        if (btnVehicleIssueHistory != null) btnVehicleIssueHistory.setOnClickListener(vehicleIssueHistoryListener);
+        if (cardVehicleIssueHistory != null) cardVehicleIssueHistory.setOnClickListener(vehicleIssueHistoryListener);
+
+        View.OnClickListener flatTireHistoryListener = v -> {
+            Intent intent = new Intent(MainActivity.this, FlatTireRequestHistoryActivity.class);
+            startActivity(intent);
+        };
+        if (btnFlatTireHistory != null) btnFlatTireHistory.setOnClickListener(flatTireHistoryListener);
+        if (cardFlatTireHistory != null) cardFlatTireHistory.setOnClickListener(flatTireHistoryListener);
 
         btnViewProfile.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, ProfileActivity.class);

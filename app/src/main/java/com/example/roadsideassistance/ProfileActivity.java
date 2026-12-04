@@ -1,19 +1,26 @@
 package com.example.roadsideassistance;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Base64;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +29,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
@@ -33,11 +41,15 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
 public class ProfileActivity extends AppCompatActivity {
 
+    private MaterialCardView cardAvatar;
+    private ImageView imgProfileAvatar;
     private TextInputLayout tilFullName;
     private TextInputLayout tilEmail;
     private TextInputLayout tilPhone;
@@ -57,6 +69,9 @@ public class ProfileActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
 
+    private ActivityResultLauncher<String> imagePickerLauncher;
+    private String encodedImageBase64 = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,6 +90,7 @@ public class ProfileActivity extends AppCompatActivity {
         initViews();
         setupSecurityQuestionsDropdown();
         setupTextWatchers();
+        setupImagePicker();
 
         FirebaseUser user = mAuth.getCurrentUser();
         if (user == null || TextUtils.isEmpty(user.getEmail())) {
@@ -89,14 +105,16 @@ public class ProfileActivity extends AppCompatActivity {
             etFullName.setText(user.getDisplayName());
         }
 
-        // Load complete live profile from Firebase Realtime Database
-        loadUserProfile(user.getUid(), userEmail);
+        loadUserProfile(user.getUid());
 
+        cardAvatar.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
         btnSaveProfile.setOnClickListener(v -> handleSaveProfile());
         tvBackToMain.setOnClickListener(v -> finish());
     }
 
     private void initViews() {
+        cardAvatar = findViewById(R.id.cardAvatar);
+        imgProfileAvatar = findViewById(R.id.imgProfileAvatar);
         tilFullName = findViewById(R.id.tilFullName);
         tilEmail = findViewById(R.id.tilEmail);
         tilPhone = findViewById(R.id.tilPhone);
@@ -112,6 +130,46 @@ public class ProfileActivity extends AppCompatActivity {
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
         progressBar = findViewById(R.id.progressBar);
         tvBackToMain = findViewById(R.id.tvBackToMain);
+    }
+
+    private void setupImagePicker() {
+        imagePickerLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) {
+                try {
+                    InputStream inputStream = getContentResolver().openInputStream(uri);
+                    Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
+                    if (bitmap != null) {
+                        Bitmap scaledBitmap = scaleBitmap(bitmap, 400);
+                        imgProfileAvatar.setImageBitmap(scaledBitmap);
+                        imgProfileAvatar.clearColorFilter();
+
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+                        byte[] bytes = baos.toByteArray();
+                        encodedImageBase64 = Base64.encodeToString(bytes, Base64.DEFAULT);
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(this, "Failed to load image from gallery", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private Bitmap scaleBitmap(Bitmap bitmap, int maxDimension) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        if (width <= maxDimension && height <= maxDimension) {
+            return bitmap;
+        }
+        float bitmapRatio = (float) width / (float) height;
+        if (bitmapRatio > 1) {
+            width = maxDimension;
+            height = (int) (width / bitmapRatio);
+        } else {
+            height = maxDimension;
+            width = (int) (height * bitmapRatio);
+        }
+        return Bitmap.createScaledBitmap(bitmap, width, height, true);
     }
 
     private void setupSecurityQuestionsDropdown() {
@@ -143,7 +201,7 @@ public class ProfileActivity extends AppCompatActivity {
         etSecurityAnswer.addTextChangedListener(clearErrorWatcher);
     }
 
-    private void loadUserProfile(String userId, String userEmail) {
+    private void loadUserProfile(String userId) {
         showLoading(true);
 
         final boolean[] isLoaded = {false};
@@ -170,6 +228,7 @@ public class ProfileActivity extends AppCompatActivity {
                             if (snapshot.exists()) {
                                 String fullName = snapshot.child("fullName").getValue(String.class);
                                 String phone = snapshot.child("phone").getValue(String.class);
+                                String photoBase64 = snapshot.child("photoBase64").getValue(String.class);
                                 String securityQuestion = snapshot.child("securityQuestion").getValue(String.class);
                                 String securityAnswer = snapshot.child("securityAnswer").getValue(String.class);
 
@@ -177,6 +236,18 @@ public class ProfileActivity extends AppCompatActivity {
                                 if (!TextUtils.isEmpty(phone)) etPhone.setText(phone);
                                 if (!TextUtils.isEmpty(securityQuestion)) actvSecurityQuestion.setText(securityQuestion, false);
                                 if (!TextUtils.isEmpty(securityAnswer)) etSecurityAnswer.setText(securityAnswer);
+
+                                if (!TextUtils.isEmpty(photoBase64)) {
+                                    try {
+                                        byte[] decodedBytes = Base64.decode(photoBase64, Base64.DEFAULT);
+                                        Bitmap decodedBitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                                        if (decodedBitmap != null) {
+                                            imgProfileAvatar.setImageBitmap(decodedBitmap);
+                                            imgProfileAvatar.clearColorFilter();
+                                            encodedImageBase64 = photoBase64;
+                                        }
+                                    } catch (Exception ignored) {}
+                                }
                             }
                         }
 
@@ -261,7 +332,6 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         showLoading(true);
-        String email = user.getEmail();
 
         try {
             user.updateProfile(new UserProfileChangeRequest.Builder()
@@ -272,6 +342,7 @@ public class ProfileActivity extends AppCompatActivity {
         Map<String, Object> updateMap = new HashMap<>();
         updateMap.put("fullName", fullName);
         updateMap.put("phone", phone);
+        updateMap.put("photoBase64", encodedImageBase64);
         updateMap.put("securityQuestion", securityQuestion);
         updateMap.put("securityAnswer", securityAnswer.toLowerCase());
 
@@ -290,6 +361,7 @@ public class ProfileActivity extends AppCompatActivity {
         try {
             mDatabase.child("users").child(user.getUid()).updateChildren(updateMap)
                     .addOnCompleteListener(task -> {
+                        // Suppress warnings
                         if (!isHandled[0]) {
                             isHandled[0] = true;
                             handler.removeCallbacks(timeoutRunnable);
@@ -310,7 +382,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void showSuccessPopup() {
         new AlertDialog.Builder(this)
                 .setTitle("Profile Updated Successfully")
-                .setMessage("Your profile details have been updated in Firebase.")
+                .setMessage("Your profile details have been updated inFirebase.")
                 .setIcon(R.drawable.ic_check_circle)
                 .setCancelable(false)
                 .setPositiveButton("OK", (dialog, which) -> finish())

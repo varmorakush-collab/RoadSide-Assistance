@@ -54,12 +54,14 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnVehicleIssueHistory = findViewById(R.id.btnVehicleIssueHistory);
         MaterialButton btnFlatTireHistory = findViewById(R.id.btnFlatTireHistory);
         MaterialButton btnCompletedArchive = findViewById(R.id.btnCompletedArchive);
+        MaterialButton btnManageVehicles = findViewById(R.id.btnManageVehicles);
         View cardBatteryHistory = findViewById(R.id.cardBatteryHistory);
         View cardFuelHistory = findViewById(R.id.cardFuelHistory);
         View cardTowingHistory = findViewById(R.id.cardTowingHistory);
         View cardVehicleIssueHistory = findViewById(R.id.cardVehicleIssueHistory);
         View cardFlatTireHistory = findViewById(R.id.cardFlatTireHistory);
         View cardCompletedArchive = findViewById(R.id.cardCompletedArchive);
+        View cardManageVehicles = findViewById(R.id.cardManageVehicles);
 
         MaterialButton btnViewProfile = findViewById(R.id.btnViewProfile);
         MaterialButton btnChangePassword = findViewById(R.id.btnChangePassword);
@@ -162,6 +164,13 @@ public class MainActivity extends AppCompatActivity {
         };
         if (btnCompletedArchive != null) btnCompletedArchive.setOnClickListener(completedArchiveListener);
         if (cardCompletedArchive != null) cardCompletedArchive.setOnClickListener(completedArchiveListener);
+
+        View.OnClickListener manageVehiclesListener = v -> {
+            Intent intent = new Intent(MainActivity.this, VehicleManagerActivity.class);
+            startActivity(intent);
+        };
+        if (btnManageVehicles != null) btnManageVehicles.setOnClickListener(manageVehiclesListener);
+        if (cardManageVehicles != null) cardManageVehicles.setOnClickListener(manageVehiclesListener);
 
         btnViewProfile.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, ProfileActivity.class);

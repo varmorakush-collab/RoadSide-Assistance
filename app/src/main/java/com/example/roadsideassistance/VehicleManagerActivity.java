@@ -141,12 +141,13 @@ public class VehicleManagerActivity extends AppCompatActivity implements Vehicle
                         return;
                     }
 
+                    boolean isFirst = vehicleList.isEmpty();
                     String vehicleId = mDatabase.child("vehicles").push().getKey();
                     if (vehicleId == null) {
                         vehicleId = "v_" + System.currentTimeMillis();
                     }
 
-                    VehicleModel vehicle = new VehicleModel(vehicleId, userId, model, number, type, vehicleList.isEmpty());
+                    VehicleModel vehicle = new VehicleModel(vehicleId, userId, model, number, type, isFirst);
 
                     mDatabase.child("vehicles").child(vehicleId).setValue(vehicle)
                             .addOnCompleteListener(task -> {
@@ -180,5 +181,34 @@ public class VehicleManagerActivity extends AppCompatActivity implements Vehicle
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    @Override
+    public void onSetDefaultVehicle(VehicleModel vehicle, int position) {
+        if (vehicle == null || vehicle.getVehicleId() == null) return;
+
+        mDatabase.child("vehicles")
+                .orderByChild("userId")
+                .equalTo(userId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            for (DataSnapshot snap : snapshot.getChildren()) {
+                                VehicleModel v = snap.getValue(VehicleModel.class);
+                                if (v != null && v.getVehicleId() != null) {
+                                    boolean isTarget = v.getVehicleId().equals(vehicle.getVehicleId());
+                                    mDatabase.child("vehicles").child(v.getVehicleId()).child("default").setValue(isTarget);
+                                }
+                            }
+                            Toast.makeText(VehicleManagerActivity.this, vehicle.getModel() + " set as default vehicle!", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(VehicleManagerActivity.this, "Failed to set default vehicle", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }
